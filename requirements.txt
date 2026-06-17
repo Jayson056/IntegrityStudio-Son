@@ -1,0 +1,7 @@
+# IntegrityStudio Python Dependencies
+# --------------------------------------------------
+# The core local runner (run_app.py) and compiler (compile_webapp.py)
+# run entirely using standard library modules (os, sys, http, socket, re, math, etc.).
+# No external pip dependencies are required to run the local server.
+#
+# Minimum Recommended Python version: 3.10+

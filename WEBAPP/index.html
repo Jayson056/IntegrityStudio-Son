@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Simulating Turnitin's Dual-Engine AI and Similarity Detection Algorithms" />
+    <title>IntegrityStudio — AI & Similarity Analytics</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet Link -->
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- File Parsing Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Header Area -->
+      <header class="app-header">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <h1>IntegrityStudio</h1>
+            <span>Academic Verification Engine</span>
+          </div>
+        </div>
+        
+        <div class="header-status">
+          <div class="status-indicator">
+            <span class="pulse-dot"></span>
+            <span class="status-label">Linguistic Engine Online</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Layout Grid -->
+      <main class="app-grid">
+        
+        <!-- COLUMN 1: Control Panel & Editor -->
+        <section class="grid-panel panel-left" aria-label="Control Panel">
+          <div class="panel-header">
+            <h2>Document Input</h2>
+            <div class="input-quick-actions">
+              <button class="small-action-btn" id="btn-load-preload" title="Load POM Student Paper">
+                Load Demo Paper
+              </button>
+              <button class="small-action-btn" id="btn-clear" title="Clear Editor">
+                Clear
+              </button>
+            </div>
+          </div>
+          
+          <div class="panel-body">
+            <div class="editor-container">
+              <!-- Drag and drop zone -->
+              <div class="file-upload-zone" id="upload-zone">
+                <div class="upload-zone-content">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="upload-icon">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <p class="upload-text">Drag & drop paper or <span class="browse-link">browse files</span></p>
+                  <p class="upload-formats">PDF, TXT, DOCX, PPTX</p>
+                </div>
+                <input type="file" id="file-input" accept=".pdf,.txt,.docx,.pptx" style="display: none;" />
+              </div>
+
+              <div class="editor-textarea-wrapper">
+                <textarea id="doc-editor" placeholder="Paste the content of your academic paper here to scan..."></textarea>
+                <div class="editor-word-badge" id="editor-word-count">0 words</div>
+              </div>
+              
+              <button class="scan-button" id="btn-scan">
+                <span class="scan-btn-content">
+                  <svg class="scan-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                  Scan & Analyze Document
+                </span>
+                <span class="scan-btn-loading" style="display: none;">
+                  <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.15)"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke="#fff"></path></svg>
+                  Analyzing Syntax...
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUMN 2: Viewer & Highlight Studio -->
+        <section class="grid-panel panel-center" aria-label="Document Viewer">
+          <div class="panel-header">
+            <div class="view-toggles">
+              <button class="view-toggle-btn active" id="toggle-ai" data-mode="ai">
+                <span class="toggle-color-dot ai-dot"></span>
+                AI Writing Layer
+              </button>
+              <button class="view-toggle-btn" id="toggle-similarity" data-mode="similarity">
+                <span class="toggle-color-dot similarity-dot"></span>
+                Similarity Layer
+              </button>
+            </div>
+            <div class="view-actions">
+              <span class="selection-indicator" id="selection-status">Viewing entire document</span>
+            </div>
+          </div>
+          
+          <div class="panel-body">
+            <!-- Scrollable Document Viewer -->
+            <div class="document-viewer-card">
+              <div class="page-scroller" id="document-scroller">
+                <div class="paper-page" id="paper-page-content"></div>
+              </div>
+            </div>
+
+            <!-- Click Inspector: Mechanism & Algorithm Breakdown -->
+            <div class="inspector-card" id="sentence-inspector">
+              <div class="inspector-empty" id="inspector-placeholder">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <p>Click any highlighted sentence in the document to view the <strong>Algorithm of Mechanism</strong> (Perplexity, Burstiness, and Stylometrics).</p>
+              </div>
+              <div class="inspector-content" id="inspector-details" style="display: none;">
+                <div class="inspector-header">
+                  <span class="badge" id="insp-badge">AI Flagged</span>
+                  <h3>Algorithm of Mechanism</h3>
+                </div>
+                
+                <div class="inspector-quote-wrapper">
+                  <blockquote id="insp-text">""</blockquote>
+                </div>
+
+                <div class="metrics-grid-mini">
+                  <div class="mini-stat">
+                    <span class="label">Perplexity Score</span>
+                    <strong class="value" id="insp-perplexity">0</strong>
+                    <span class="desc" id="insp-perplexity-desc">Low — predictable sequence (AI)</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="label">Sentence Length</span>
+                    <strong class="value" id="insp-length">0 words</strong>
+                    <span class="desc" id="insp-length-desc">Avg — low variation</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="label">Transition Density</span>
+                    <strong class="value" id="insp-transition">0</strong>
+                    <span class="desc" id="insp-transition-desc">Standard academic transitions</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="label">Tone Pattern</span>
+                    <strong class="value" id="insp-tone">Academic</strong>
+                    <span class="desc" id="insp-tone-desc">Formal prose, zero casual words</span>
+                  </div>
+                </div>
+
+                <div class="inspector-explanation">
+                  <h4 class="section-title">Detection Pattern Rationale</h4>
+                  <p id="insp-explanation-text"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUMN 3: Analytics Dashboard & Results -->
+        <section class="grid-panel panel-right" aria-label="Analytics Dashboard">
+          <div class="panel-header">
+            <h2>Diagnostic Dashboard</h2>
+          </div>
+          
+          <div class="panel-body">
+            <!-- Notice: Turnitin Clone Algorithm Model -->
+            <div class="engine-notice-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span><strong>Model Notice:</strong> This AI detector replicates Turnitin's engine signature patterns. It functions as a clone algorithm pattern calibrated from Turnitin admin instructor portals.</span>
+            </div>
+
+            <!-- Metric Selection Tabs -->
+            <div class="dashboard-tabs">
+              <button class="dash-tab active" id="dash-tab-ai">AI Writing</button>
+              <button class="dash-tab" id="dash-tab-similarity">Similarity Index</button>
+            </div>
+
+            <!-- TAB 1: AI WRITING METRICS -->
+            <div class="dash-tab-content" id="content-ai-dash">
+              <div class="radial-gauge-container">
+                <div class="radial-gauge">
+                  <svg class="gauge-svg" viewBox="0 0 120 120">
+                    <defs>
+                      <linearGradient id="aiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#22d3ee" />
+                        <stop offset="100%" stop-color="#06b6d4" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+                    <circle class="gauge-fill ai-fill" cx="60" cy="60" r="50" style="stroke-dasharray: 314; stroke-dashoffset: 314;"></circle>
+                  </svg>
+                  <div class="gauge-text">
+                    <span class="value" id="ai-gauge-score">0%</span>
+                    <span class="label">AI DETECTED</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic status alert card -->
+              <div id="ai-status-card" class="status-card-alert info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>Scan a document to begin dynamic linguistic profiling.</span>
+              </div>
+
+              <!-- Document Profile Card -->
+              <div class="profile-card">
+                <h3>Linguistic Profile</h3>
+                <div class="profile-row">
+                  <span>Document Burstiness:</span>
+                  <strong class="profile-val" id="profile-burstiness">0.0</strong>
+                </div>
+                <div class="profile-row">
+                  <span>Mean Sentence Length:</span>
+                  <strong class="profile-val" id="profile-mean-len">0.0 words</strong>
+                </div>
+                <div class="profile-row">
+                  <span>Total Sentences:</span>
+                  <strong class="profile-val" id="profile-total-sentences">0</strong>
+                </div>
+                <div class="profile-row">
+                  <span>AI vs Human Ratio:</span>
+                  <strong class="profile-val" id="profile-ratio">0 AI / 0 Human</strong>
+                </div>
+              </div>
+
+              <!-- Explanation of AI Detection Mechanisms -->
+              <div class="mechanism-explainer">
+                <h3>AI Detection Algorithm Mechanism</h3>
+                <div class="explainer-step">
+                  <div class="step-num">1</div>
+                  <div class="step-desc">
+                    <h4>Sentence Perplexity Analysis</h4>
+                    <p>Measures how predictable word sequences are to a language model. AI writes with very low perplexity (highly predictable transitions), whereas humans exhibit higher entropy.</p>
+                  </div>
+                </div>
+                <div class="explainer-step">
+                  <div class="step-num">2</div>
+                  <div class="step-desc">
+                    <h4>Burstiness & Sentence Variance</h4>
+                    <p>Measures variance in sentence lengths. AI generates highly uniform, steady sentence lengths (low burstiness). Humans naturally write with high variation—mixing short, punching thoughts with long clauses.</p>
+                  </div>
+                </div>
+                <div class="explainer-step">
+                  <div class="step-num">3</div>
+                  <div class="step-desc">
+                    <h4>Stylometric & Voice Classification</h4>
+                    <p>Differentiates between AI-heavy markers (bipolar leadership paradox, standard passive headers) and humanized patterns (casual student phrasings, organic layout spacing).</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: SIMILARITY INDEX METRICS -->
+            <div class="dash-tab-content" id="content-similarity-dash" style="display: none;">
+              <div class="radial-gauge-container">
+                <div class="radial-gauge">
+                  <svg class="gauge-svg" viewBox="0 0 120 120">
+                    <defs>
+                      <linearGradient id="similarityGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f43f5e" />
+                        <stop offset="100%" stop-color="#be123c" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+                    <circle class="gauge-fill similarity-fill" cx="60" cy="60" r="50" style="stroke-dasharray: 314; stroke-dashoffset: 314;"></circle>
+                  </svg>
+                  <div class="gauge-text">
+                    <span class="value" id="similarity-gauge-score">0%</span>
+                    <span class="label">SIMILARITY</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic status alert card -->
+              <div id="similarity-status-card" class="status-card-alert info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>Scan a document to check overlapping database hashes.</span>
+              </div>
+
+              <!-- Top Sources -->
+              <div class="sources-card">
+                <h3>Top Matching Sources</h3>
+                <div class="sources-list" id="matches-sources-list">
+                  <!-- Dynamic Sources -->
+                  <div class="source-item" data-source-id="src_1">
+                    <div class="source-color-indicator" style="background-color: #f43f5e;"></div>
+                    <div class="source-info">
+                      <h4>National University College</h4>
+                      <p>Student Paper — 2026-02-19</p>
+                    </div>
+                    <div class="source-weight">0.5%</div>
+                  </div>
+                  <div class="source-item" data-source-id="src_2">
+                    <div class="source-color-indicator" style="background-color: #ec4899;"></div>
+                    <div class="source-info">
+                      <h4>web.realinfo.tv</h4>
+                      <p>Internet Source</p>
+                    </div>
+                    <div class="source-weight">0.3%</div>
+                  </div>
+                  <div class="source-item" data-source-id="src_3">
+                    <div class="source-color-indicator" style="background-color: #d946ef;"></div>
+                    <div class="source-info">
+                      <h4>Park University</h4>
+                      <p>Student Paper — 2019-04-29</p>
+                    </div>
+                    <div class="source-weight">0.2%</div>
+                  </div>
+                  <div class="source-item" data-source-id="src_4">
+                    <div class="source-color-indicator" style="background-color: #a855f7;"></div>
+                    <div class="source-info">
+                      <h4>www.lr.dk</h4>
+                      <p>Internet Source</p>
+                    </div>
+                    <div class="source-weight">0.1%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Explanation of Plagiarism Detection Mechanism -->
+              <div class="mechanism-explainer">
+                <h3>Similarity Algorithm Mechanism</h3>
+                <div class="explainer-step">
+                  <div class="step-num">1</div>
+                  <div class="step-desc">
+                    <h4>Document Tokenization & K-Grams</h4>
+                    <p>Splits document text into overlapping sequences of words of length K (e.g. 5-grams). This captures exact word order irrespective of formatting.</p>
+                  </div>
+                </div>
+                <div class="explainer-step">
+                  <div class="step-num">2</div>
+                  <div class="step-desc">
+                    <h4>Fingerprinting & Rabin-Karp hashing</h4>
+                    <p>Hashes each K-gram using a rolling polynomial hash. To compress the index, a <strong>Winnowing Algorithm</strong> runs a sliding window and selects specific hashes (fingerprints) to index.</p>
+                  </div>
+                </div>
+                <div class="explainer-step">
+                  <div class="step-num">3</div>
+                  <div class="step-desc">
+                    <h4>Database Index Lookup</h4>
+                    <p>Queries database containing millions of internet logs, publications, and student submissions. Exact matching hashes are flagged, mapped to character offsets, and grouped as matches.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Status Bar -->
+      <footer class="app-footer">
+        <div class="footer-left">
+          <span>Engine: <strong>v4.2-neural-hybrid</strong></span>
+          <span class="separator">|</span>
+          <span id="word-count-display">Words: 0</span>
+        </div>
+        <div class="footer-right">
+          <span>© 2026 IntegrityStudio. Academic verification simulated.</span>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
