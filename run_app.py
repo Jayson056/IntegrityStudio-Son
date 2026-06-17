@@ -6,7 +6,7 @@ import webbrowser
 from threading import Timer
 
 # Set Port and Directory path
-PORT = 8080
+PORT = int(os.environ.get('PORT', 8080))
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DIRECTORY = os.path.join(SCRIPT_DIR, 'WEBAPP', 'dist')
 
